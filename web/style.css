@@ -24,8 +24,20 @@ input { display: block; width: 100%; min-height: 44px; padding: .55rem .7rem; bo
 .maplibregl-ctrl-attrib a { color: inherit; }
 .maplibregl-ctrl-group { border-color: var(--line); }
 .maplibregl-ctrl-group button { width: 40px; height: 40px; }
-.maplibregl-popup-content { font: .92rem/1.4 system-ui, sans-serif; color: var(--ink); background: var(--surface); }
-.frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .9rem; }
+/* MapLibre draws a white tip. Keep the bubble and controls legible in either page theme. */
+.map .maplibregl-popup { z-index: 3; }
+.map .maplibregl-popup-content {
+  color-scheme: light; color: #000; background: #fff;
+  font: 1rem/1.4 system-ui, sans-serif; overflow-wrap: anywhere;
+  padding: .8rem 2.6rem .8rem .9rem; max-height: 218px; overflow: auto;
+}
+.map .maplibregl-popup-close-button { color: #000; width: 40px; height: 40px; font: 1.5rem/1 system-ui, sans-serif; }
+.map .maplibregl-popup-content strong { display: block; }
+.map .maplibregl-popup-content :focus-visible { outline: 2px solid #06498a; outline-offset: -2px; }
+.map .maplibregl-ctrl-attrib, .map .maplibregl-ctrl-attrib a { color: #111; }
+.map .open-camera { margin-top: .55rem; padding: .6rem .8rem; border: 0; border-radius: .25rem; color: white; background: #16486b; font: 650 1rem/1.4 system-ui, sans-serif; cursor: pointer; }
+.map .open-camera:focus-visible { outline-color: white; }
+.frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .9rem; }
 .site { margin: 0; border: 1px solid var(--line); background: var(--paper); min-width: 0; }
 .site h3 { margin: .7rem .8rem .15rem; font-size: 1rem; }
 .site p { margin: 0 .8rem .7rem; color: var(--muted); font-size: .9rem; }

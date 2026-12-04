@@ -29,13 +29,25 @@ function cameraFeatures(groups) {
     type: "FeatureCollection",
     features: groups.filter((group) => Number.isFinite(group.lat) && Number.isFinite(group.lon)).map((group) => ({
       type: "Feature",
-      properties: { title: group.highway ? `Highway ${group.highway} · ${group.name}` : group.name },
+      properties: { id: group.id },
       geometry: { type: "Point", coordinates: [group.lon, group.lat] },
     })),
   };
 }
 
+function showPopup(streets, coordinates, content) {
+  state.popup?.remove();
+  // Leave room above the selected point even at the edge of a phone screen.
+  streets.easeTo({ center: coordinates, offset: [0, map.clientHeight / 2 - 34], duration: 0 });
+  const maxWidth = `${Math.min(280, map.clientWidth - 24)}px`;
+  state.popup = new window.maplibregl.Popup({ anchor: "bottom", offset: 9, maxWidth })
+    .setLngLat(coordinates)
+    .setDOMContent(content)
+    .addTo(streets);
+}
+
 function paintMap() {
+  state.popup?.remove();
   if (!state.map || !state.mapReady) return;
   state.map.getSource("cameras").setData(cameraFeatures(state.pending));
   state.map.resize();
@@ -78,10 +90,27 @@ function ensureMap() {
       streets.on("click", "cameras", (event) => {
         const feature = event.features && event.features[0];
         if (!feature) return;
-        new window.maplibregl.Popup({ closeButton: true, maxWidth: "260px" })
-          .setLngLat(event.lngLat)
-          .setText(feature.properties.title || "Camera")
-          .addTo(streets);
+        const index = state.pending.findIndex((group) => group.id === feature.properties.id);
+        if (index < 0) return;
+        const group = state.pending[index];
+        const panel = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = siteTitle(group);
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "open-camera";
+        open.textContent = group.views.length === 1 ? "View camera" : `View ${group.views.length} cameras`;
+        open.addEventListener("click", () => {
+          if (state.shown <= index) {
+            state.shown = index + 1;
+            drawFrames(state.pending);
+          }
+          const card = frames.children[index];
+          card.focus({ preventScroll: true });
+          card.scrollIntoView({ block: "start" });
+        });
+        panel.append(name, group.region || "", open);
+        showPopup(streets, feature.geometry.coordinates, panel);
       });
       streets.on("mouseenter", "cameras", () => { streets.getCanvas().style.cursor = "pointer"; });
       streets.on("mouseleave", "cameras", () => { streets.getCanvas().style.cursor = ""; });
@@ -101,13 +130,19 @@ function drawMap(groups) {
   paintMap();
 }
 
+function siteTitle(group) {
+  return group.highway ? `Highway ${group.highway} · ${group.name}` : group.name;
+}
+
 function drawFrames(groups) {
   clear(frames);
   for (const group of groups.slice(0, state.shown)) {
     const card = document.createElement("article");
     card.className = "site";
     const heading = document.createElement("h3");
-    heading.textContent = group.highway ? `Highway ${group.highway} · ${group.name}` : group.name;
+    heading.textContent = siteTitle(group);
+    card.tabIndex = -1;
+    card.setAttribute("aria-label", heading.textContent);
     const meta = document.createElement("p");
     meta.textContent = [group.region, `${group.views.length} ${group.views.length === 1 ? "direction" : "directions"}`].filter(Boolean).join(" · ");
     const views = document.createElement("div");

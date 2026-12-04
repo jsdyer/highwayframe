@@ -3,12 +3,14 @@
 [Open Highway Frame](https://coolcode.ca/highwayframe/) to look up a B.C. highway camera and see the latest still DriveBC is serving.
 
 <!-- coolcode:guide -->
-A highway number matches that highway only, so 1 does not include 10. The buttons are shortcuts. Any place name in the camera list works. The still is requested from DriveBC when the frame opens, and it is the current picture, not one from the day the list was saved.
+Try Langley or a highway number. Select a dot and choose View camera to jump to the latest DriveBC pictures for that site. Highway 1 excludes Highway 10. The saved date applies to the camera list.
 <!-- /coolcode:guide -->
 
 ## Reading the list
 
 The page filters the saved HighwayCams list in the tab. Cameras that share a site are one card, with a picture for each direction. The first screenful follows `placeLimit`. Show the rest does not drop any match. A missing picture is said to be missing. It is not replaced with another camera.
+
+Select a dot for the highway, site and region. The button opens that site’s pictures in the list, revealing the card even when it falls beyond the initial display limit.
 
 Road closures and construction stay in [Road Pulse](https://coolcode.ca/roadpulse/). This page does not repeat that feed.
 

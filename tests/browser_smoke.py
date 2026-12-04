@@ -15,6 +15,49 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_popup(browser, base, screenshots):
+    # Use the actual MapLibre renderer with a local blank style and a centred fixture.
+    page = browser.new_page(viewport={"width": 320, "height": 760}, color_scheme="dark")
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
+    page.route("**/config.json", lambda route: route.fulfill(json={"mapStyle": base + "/test-style.json", "placeLimit": 1}))
+    page.route("**/test-style.json", lambda route: route.fulfill(json={"version": 8, "sources": {}, "layers": []}))
+    page.route("**/data/cameras.json", lambda route: route.fulfill(json={
+        "retrieved": "2026-12-01T00:00:00Z", "cameras": [
+            dict(id="1", name="Langley unplaced"),
+            dict(id="2", group="site", name="Langley Test - N", lat=49.1, lon=-122.6, highway="1"),
+            dict(id="3", group="site", name="Langley Test - S", lat=49.1, lon=-122.6, highway="1"),
+        ]}))
+    page.goto(base + "/highwayframe/")
+    canvas = page.locator("#map canvas")
+    canvas.scroll_into_view_if_needed()
+    popup = page.locator(".maplibregl-popup-content")
+    # Retry while the GeoJSON worker indexes the point.
+    for _ in range(60):
+        canvas.click()
+        if popup.is_visible():
+            break
+        page.wait_for_timeout(100)
+    assert popup.is_visible()
+    for scheme in ("light", "dark"):
+        page.emulate_media(color_scheme=scheme)
+        assert popup.evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(255, 255, 255)"
+        for item in ("strong", "button.maplibregl-popup-close-button"):
+            assert popup.locator(item).evaluate("e => getComputedStyle(e).color") == "rgb(0, 0, 0)"
+    outer = page.locator("#map").bounding_box()
+    box = popup.bounding_box()
+    for axis, size in (("x", "width"), ("y", "height")):
+        assert outer[axis] <= box[axis] and box[axis] + box[size] <= outer[axis] + outer[size]
+    popup.locator(".maplibregl-popup-close-button").click(trial=True, timeout=3000)
+    page.locator("#map").screenshot(path=str(screenshots / "mobile-popup.png"))
+    assert popup.locator("strong").inner_text() == "Highway 1 · Langley Test"
+    assert page.locator(".site").count() == 1
+    popup.get_by_role("button", name="View 2 cameras").click()
+    assert page.locator(".site:focus figure").count() == 2
+    page.locator("#query").fill("No matching record")
+    assert popup.count() == 0
+    page.close()
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -26,6 +69,10 @@ def main():
             with sync_playwright() as p:
                 browser = p.chromium.launch()
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
+                base = f"http://127.0.0.1:{server.server_port}"
+                page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
+                page.route("https://tiles.openfreemap.org/styles/positron", lambda route: route.fulfill(
+                    json={"version": 8, "sources": {}, "layers": []}))
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/highwayframe/")
@@ -50,6 +97,7 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
                 assert not errors, errors
+                check_popup(browser, base, screenshots)
                 browser.close()
             print("Browser checks passed: project subpath, highway 10, safe text and mobile layout")
         finally:
