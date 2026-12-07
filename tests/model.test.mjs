@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cameraMatches, groupCameras, imageUrl, siteName } from "../web/model.mjs";
+import { cameraPage, cameraMatches, groupCameras, imageUrl, siteName } from "../web/model.mjs";
 
 const hwy1 = { id: "292", group: "275", name: "Port Mann Bridge - W", highway: "1", caption: "Highway 1 at Port Mann Bridge, looking westbound.", region: "Lower Mainland", orientation: "W", lat: 49.21, lon: -122.81 };
 const hwy10 = { id: "80", group: "79", name: "Hwy 10 at 152 Street - E", highway: "10", caption: "Highway 10 at 152 Street, looking east.", region: "Lower Mainland", orientation: "E", lat: 49.1, lon: -122.8 };
@@ -47,7 +47,11 @@ test("every listed picture has an approved URL and each shortcut finds a real ca
   const read = path => JSON.parse(readFileSync(new URL("../web/"+path,import.meta.url)));
   for(const [area,source] of Object.entries(read("config.json").areas)) {
     const rows = read("data/"+(area==="bc"?"cameras":area)+".json").cameras;
-    for(const row of rows) assert.equal(imageUrl({...row,area}),row.image);
+    for(const row of rows) {
+      assert.equal(imageUrl({...row,area}),row.image);
+      assert.ok(cameraPage({...row,area}),row.name);
+      if (!row.image) assert.equal(cameraPage({...row,area,page:"https://example.org/fake.jpg"}),"");
+    }
     for(const preset of source.presets) assert.ok(rows.some(row=>cameraMatches(row,preset.query)),preset.label);
   }
 });

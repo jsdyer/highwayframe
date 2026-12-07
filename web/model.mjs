@@ -18,7 +18,7 @@ function fold(value) {
 export function cameraMatches(camera, query) {
   const clean = fold(query).replace(/\b(?:highway|hwy|trunk)\s*(\d+[a-z]?)\b/g, "$1");
   const highway = fold(camera.highway);
-  if (/^\d+[a-z]?$/.test(clean)) return highway === clean;
+  if ((highway || /^(highway|hwy|trunk)/.test(fold(query))) && /^\d+[a-z]?$/.test(clean)) return highway === clean;
   const words = fold([camera.name, camera.caption, camera.region, camera.areaName, camera.area, highway].join(" "));
   return clean.split(" ").every(term => /^\d+[a-z]?$/.test(term)
     ? new RegExp(`(?:^| )${term}(?: |$)`).test(words)
@@ -78,6 +78,10 @@ export function imageUrl(camera) {
 export function cameraPage(camera) {
   if ((camera.area || "bc") === "bc" && camera.page?.startsWith("https://www.drivebc.ca/")) return camera.page;
   if (camera.area === "ns" && camera.page?.startsWith("https://novascotia.ca/tran/cameras/cameradetails.asp?id=")) return camera.page;
+  const page = camera.page || "";
+  if (camera.area === "van" && /^https:\/\/trafficcams\.vancouver\.ca\/[\w-]+\.htm$/.test(page)) return page;
+  if (camera.area === "nl" && /^https:\/\/www\.gov\.nl\.ca\/ti\/roads\/cameras\/[a-z-]+\/$/.test(page)) return page;
+  if (camera.area === "surrey" && /^https:\/\/stcameleonprod\.blob\.core\.windows\.net\/prodcameleon-blob\/TMCNVR\d+\/[\w%-]+\.jpg$/.test(page)) return page;
   return imageUrl(camera);
 }
 

@@ -1,4 +1,4 @@
-import { boundsFor, cameraPage, cameraMatches, formatWhen, groupCameras, imageUrl } from "./model.mjs?v=20261207";
+import { boundsFor, cameraPage, cameraMatches, formatWhen, groupCameras, imageUrl } from "./model.mjs?v=20261207b";
 
 const queryInput = document.querySelector("#query");
 const presets = document.querySelector("#presets");
@@ -101,6 +101,13 @@ function ensureMap() {
         const panel = document.createElement("div");
         const name = document.createElement("strong");
         name.textContent = siteTitle(group);
+        if (group.views.length === 1 && !imageUrl(group.views[0]) && cameraPage(group.views[0])) {
+          const link = anchor(cameraPage(group.views[0]), "Open at "+state.sources[group.area].credit+" ↗");
+          link.className = "source-view";
+          panel.append(name, group.region || "", link);
+          showPopup(streets, feature.geometry.coordinates, panel);
+          return;
+        }
         const open = document.createElement("button");
         open.type = "button";
         open.className = "open-camera";
@@ -136,7 +143,7 @@ function drawMap(groups) {
   map.hidden = !placed;
   const missing = groups.length - placed;
   document.querySelector("#map-note").textContent = [
-    placed && "Select a dot to jump to its pictures.",
+    placed && "Select a dot to jump to a camera site.",
     missing && (state.area === "ns" ? "Nova Scotia publishes place names without coordinates here. Browse the pictures below." :
       missing.toLocaleString("en-CA")+" sites without coordinates appear only in the list."),
   ].filter(Boolean).join(" ");
@@ -170,6 +177,17 @@ function drawFrames(groups, reload=false) {
       const figure = document.createElement("figure");
       const src = imageUrl(camera);
       const page = cameraPage(camera) || source.source;
+      if (!src && cameraPage(camera)) {
+        const n = group.views.length > 1 ? " "+(views.childElementCount+1) : "";
+        const suffix = camera.orientation?.split("_").pop();
+        const direction = {quadN:"North",quadS:"South",quadE:"East",quadW:"West",pano:"Panorama"}[suffix];
+        const label = group.area === "surrey" ? "Open still"+n+(direction ? " · "+direction : "") : "Open camera page";
+        const link = anchor(page, label+" · "+source.credit+" ↗");
+        link.className = "source-view";
+        link.setAttribute("aria-label", label+" · "+source.credit+" · "+group.name);
+        views.append(link);
+        continue;
+      }
       const caption = document.createElement("figcaption");
       caption.textContent = [camera.caption,source.credit].filter(Boolean).join(" · ")+" · ";
       caption.append(anchor(page, page === src ? "Open still" : "Camera page"));
@@ -227,7 +245,10 @@ function render() {
   }
   const params = new URLSearchParams({area:state.area,q:asked});
   document.querySelector("#share").href = "#"+params;
+  const externalOnly = groups.length && groups.every(group => group.views.every(camera => !imageUrl(camera)));
+  document.querySelector("#reload").hidden = Boolean(externalOnly);
   document.querySelector("#reload").disabled = !groups.length;
+  if (externalOnly) finding.textContent += " Open a link below to see the operator’s picture.";
   drawMap(groups);
   drawFrames(groups);
 }
@@ -274,7 +295,7 @@ async function read(path) {
 
 async function main() {
   try {
-    state.config = await read("./config.json");
+    state.config = await read("./config.json?v=20261207b");
     state.limit = Number(state.config.placeLimit) || 12;
     const definitions = state.config.areas || {bc:{label:"British Columbia",credit:"DriveBC",source:"https://www.drivebc.ca/",presets:state.config.presets}};
     const status = await read("./data/status.json").catch(()=>null);

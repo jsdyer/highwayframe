@@ -19,7 +19,7 @@ def check_popup(browser, base, screenshots):
     # Use the actual MapLibre renderer with a local blank style and a centred fixture.
     page = browser.new_page(viewport={"width": 320, "height": 760}, color_scheme="dark")
     page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
-    page.route("**/config.json", lambda route: route.fulfill(json={"mapStyle": base + "/test-style.json", "placeLimit": 1}))
+    page.route("**/config.json*", lambda route: route.fulfill(json={"mapStyle": base + "/test-style.json", "placeLimit": 1}))
     page.route("**/test-style.json", lambda route: route.fulfill(json={"version": 8, "sources": {}, "layers": []}))
     page.route("**/data/cameras.json", lambda route: route.fulfill(json={
         "retrieved": "2026-12-01T00:00:00Z", "cameras": [
@@ -112,7 +112,20 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.reload()
                 page.wait_for_function("document.querySelector('#query').value==='Seal Island'")
+                page.set_viewport_size({"width": 320, "height": 800})
+                for area, query, host in [("nl","Wabush","www.gov.nl.ca/ti/roads/cameras/wabush/"),
+                                          ("van","Cambie","trafficcams.vancouver.ca"),
+                                          ("surrey","152","blob.core.windows.net")]:
+                    page.goto(base+"/highwayframe/#area="+area+"&q="+query)
+                    page.wait_for_function("q => document.querySelector('#query').value === q", arg=query)
+                    href = page.locator(".site a.source-view").first.get_attribute("href")
+                    assert host in href
+                    assert page.locator("#reload").is_hidden()
+                    assert page.locator("#map").is_visible()
+                    assert not page.locator(".site .miss").count()
+                    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.get_by_role("button",name="British Columbia").click()
+                assert page.locator("#reload").is_visible()
                 page.get_by_role("button",name="Langley").click()
                 assert page.locator("#map").is_visible()
                 assert not errors, errors

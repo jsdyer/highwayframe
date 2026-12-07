@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.refresh import nova_scotia, refresh, toronto
+from scripts.refresh import newfoundland, nova_scotia, refresh, surrey, toronto, vancouver
 
 
 class RegionalDirectories(unittest.TestCase):
@@ -58,6 +58,22 @@ class RegionalDirectories(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 refresh(root, fetch)
             self.assertEqual((folder / "calgary.json").read_text(), saved)
+
+    def test_linked_directories_reject_untrusted_or_partial_data(self):
+        with self.assertRaises(ValueError):
+            list(vancouver(json.dumps([dict(geo_point_2d={}, url="https://example.org/a.htm")])))
+        with self.assertRaises(ValueError):
+            list(surrey(json.dumps(dict(exceededTransferLimit=True, features=[]))))
+        row = dict(attributes=dict(location="Wabush", CamType="CAM", objectid=7),
+                   geometry=dict(x=-66.9, y=52.9))
+        def read():
+            return list(newfoundland(json.dumps(dict(features=[row]))))
+        self.assertEqual(read()[0]["page"], "https://www.gov.nl.ca/ti/roads/cameras/wabush/")
+        row["attributes"]["location"] = "New site"
+        with self.assertRaises(KeyError):
+            read()
+        row["attributes"]["CamType"] = "DMS"
+        self.assertEqual(read(), [])
 
     def test_every_published_list_contributes_to_status(self):
         folder = Path(__file__).resolve().parents[1] / "web/data"

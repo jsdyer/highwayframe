@@ -117,6 +117,85 @@
           "query": "104"
         }
       ]
+    },
+    "nl": {
+      "label": "Newfoundland and Labrador",
+      "credit": "Government of Newfoundland and Labrador",
+      "source": "https://www.gov.nl.ca/ti/roads/cameras/",
+      "feed": "https://services8.arcgis.com/aCyQID5qQcyrJMm2/arcgis/rest/services/TI_HighwayCamera/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json",
+      "minimum": 35,
+      "presets": [
+        {
+          "label": "Wabush",
+          "query": "Wabush"
+        },
+        {
+          "label": "Gander",
+          "query": "Gander"
+        },
+        {
+          "label": "Corner Brook",
+          "query": "Corner Brook"
+        },
+        {
+          "label": "Goose Bay",
+          "query": "Goose Bay"
+        },
+        {
+          "label": "Port aux Basques",
+          "query": "Port aux Basques"
+        }
+      ]
+    },
+    "van": {
+      "label": "Vancouver, BC",
+      "credit": "City of Vancouver",
+      "source": "https://opendata.vancouver.ca/explore/dataset/web-cam-url-links/table/",
+      "feed": "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/web-cam-url-links/exports/json",
+      "minimum": 160,
+      "presets": [
+        {
+          "label": "Cambie",
+          "query": "Cambie"
+        },
+        {
+          "label": "Downtown",
+          "query": "Downtown"
+        },
+        {
+          "label": "Kingsway",
+          "query": "Kingsway"
+        },
+        {
+          "label": "Broadway",
+          "query": "Broadway"
+        }
+      ]
+    },
+    "surrey": {
+      "label": "Surrey, BC",
+      "credit": "City of Surrey",
+      "source": "https://gisservices.surrey.ca/arcgis/rest/services/Public/Transportation/MapServer/2",
+      "feed": "https://gisservices.surrey.ca/arcgis/rest/services/Public/Transportation/MapServer/2/query?where=OWNER%3D%27Surrey%27&outFields=OBJECTID,LOCATION,CAMERA_NAME,IMAGE&outSR=4326&f=json",
+      "minimum": 450,
+      "presets": [
+        {
+          "label": "King George",
+          "query": "King George"
+        },
+        {
+          "label": "Fraser Hwy",
+          "query": "Fraser Hwy"
+        },
+        {
+          "label": "152 St",
+          "query": "152 St"
+        },
+        {
+          "label": "88 Ave",
+          "query": "88 Ave"
+        }
+      ]
     }
   }
 }

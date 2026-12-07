@@ -81,3 +81,5 @@ summary { font-weight:650; cursor:pointer }
   :root { --paper:#15222c; --surface:#223341; --ink:#f2f7fa; --muted:#c2d3de; --line:#698396; --mark:#ffc665 }
   .areas button { color:var(--ink) }
 }
+.source-view { display:block; padding:.85rem; border-top:1px solid var(--line); font-weight:650; overflow-wrap:anywhere }
+.map .maplibregl-popup-content a.source-view { color:#06498a; padding:.5rem 0 0; border:0 }

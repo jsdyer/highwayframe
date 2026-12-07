@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>Highway Frame · B.C., Nova Scotia, Calgary and Toronto road cameras</title>
+  <title>Highway Frame · Canadian highway and city traffic cameras</title>
   <link rel="icon" href="./road.svg" type="image/svg+xml">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=20261207b">
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
   <script src="./vendor/maplibre-gl.js"></script>
-  <script type="module" src="./app.mjs?v=20261207"></script>
+  <script type="module" src="./app.mjs?v=20261207b"></script>
   {{VISIT_COUNTER}}
 <link rel="canonical" href="https://coolcode.ca/highwayframe/">
 </head>
@@ -34,7 +34,7 @@
       <div class="chips" id="presets"></div>
       <p id="finding" role="status" aria-live="polite">Reading the camera list.</p>
       <p id="unavailable" role="status" hidden></p>
-      <div class="tools"><a id="share" href="./">Link to this search</a> <button type="button" id="reload">Reload pictures</button> <button type="button" id="jump">Jump to pictures ↓</button></div>
+      <div class="tools"><a id="share" href="./">Link to this search</a> <button type="button" id="reload">Reload pictures</button> <button type="button" id="jump">Jump to cameras ↓</button></div>
       <p id="map-note"></p>
       <div id="map" class="map" role="region" aria-label="Street map of matching cameras"></div>
       <div id="frames" class="frames" tabindex="-1"></div>
@@ -43,13 +43,14 @@
     </section>
     <aside><strong>Check the time on the picture before relying on it.</strong> Stills can be delayed, unavailable or out of date. For closures and official travel reports, check
       <a href="https://www.drivebc.ca/">DriveBC</a>, <a href="https://511.alberta.ca/">Alberta 511</a>,
-      <a href="https://511on.ca/">Ontario 511</a> or <a href="https://511.novascotia.ca/">Nova Scotia 511</a>.
+      <a href="https://511on.ca/">Ontario 511</a>, <a href="https://www.511nl.ca/">511 Newfoundland and Labrador</a> or <a href="https://511.novascotia.ca/">Nova Scotia 511</a>.
       See recent changes in <a href="/roadpulse/">Road Pulse</a>.
     </aside>
     <details><summary>Camera sources, list dates and privacy</summary>
       <p>Each date below tells you when we read the directory. The camera operator supplies the picture directly when you browse. Click a picture to open its source.</p>
       <ul id="sources"></ul>
       <p>DriveBC HighwayCams uses the <a href="https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc">Open Government Licence – British Columbia</a>. Contains information licensed under the <a href="https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa">Open Government Licence – City of Calgary</a> and the <a href="https://open.toronto.ca/open-data-licence/">Open Government Licence – Toronto</a>.</p>
+      <p>Vancouver and Newfoundland and Labrador links open the operator’s camera page. Surrey links open city stills directly. Some cameras may be offline. Contains information licensed under the Open Government Licences of <a href="https://opendata.vancouver.ca/pages/licence/">Vancouver</a> and <a href="https://opendata.gov.nl.ca/public/opendata/page/?page-id=licence">Newfoundland and Labrador</a>. Surrey locations come from the <a href="https://www.surrey.ca/services-payments/online-services/open-data">City of Surrey</a>. Check each operator’s terms before reusing pictures.</p>
       <p>Nova Scotia images appear unaltered for non-commercial use. <a href="https://www.novascotia.ca/copyright">Crown copyright © Government of Nova Scotia</a>. CoolCode is independent. This is an unofficial viewer with no government affiliation or endorsement.</p>
       <p>Your browser filters the lists and remembers your last search on this device. The link to your search includes your selection. Loading pictures contacts the relevant camera operators. Map tiles from OpenFreeMap can reveal the area you view. CoolCode keeps no image archive.</p>
     </details>

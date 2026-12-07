@@ -1,7 +1,7 @@
 {
   "id": "highwayframe",
   "title": "Highway Frame",
-  "description": "Find highway cameras in B.C. and Nova Scotia, or check city streets and expressways in Calgary and Toronto.",
+  "description": "Find road cameras in B.C., Nova Scotia, Newfoundland and Labrador, Calgary and Toronto. Explore Vancouver and Surrey intersections on the map.",
   "category": "places",
   "tags": [
     "canada",
@@ -13,7 +13,10 @@
     "calgary",
     "toronto",
     "road conditions",
-    "traffic cameras"
+    "traffic cameras",
+    "newfoundland and labrador",
+    "vancouver",
+    "surrey"
   ],
   "icon": "camera",
   "url": "/highwayframe/",
@@ -23,7 +26,7 @@
   "data_info": {
     "mode": "snapshot",
     "cadence": "Weekly",
-    "detail": "DriveBC, Nova Scotia Public Works and the cities of Calgary and Toronto supply the camera lists and stills. The weekly check date tracks the oldest list. Check the time on each picture.",
+    "detail": "Seven provincial and city directories supply camera locations. Vancouver, Surrey and Newfoundland and Labrador views open at the source. The weekly check date tracks the oldest list. Check each picture’s timestamp.",
     "probes": [
       {
         "label": "Oldest camera list",

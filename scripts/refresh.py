@@ -111,7 +111,59 @@ def nova_scotia(text):
                    image=quote(image, safe=":/"), page="https://novascotia.ca/tran/cameras/cameradetails.asp?id="+quote(ident))
 
 
-READERS = {"bc": drivebc, "calgary": calgary, "toronto": toronto, "ns": nova_scotia}
+def vancouver(text):
+    for row in json.loads(text):
+        point = row["geo_point_2d"]
+        if not re.fullmatch(r"https://trafficcams\.vancouver\.ca/[\w-]+\.htm", row["url"]):
+            raise ValueError("Unexpected Vancouver camera link")
+        yield dict(city(row["mapid"], row["name"], row["geo_local_area"] or "", "",
+                        [point["lon"], point["lat"]], (-124, 49, -122, 50)), page=row["url"])
+
+
+def features(text):
+    data = json.loads(text)
+    if data.get("exceededTransferLimit"):
+        raise ValueError("Incomplete ArcGIS directory")
+    for feature in data["features"]:
+        point = feature["geometry"]
+        yield feature["attributes"], [point["x"], point["y"]]
+
+
+def newfoundland(text):
+    # The province's map points to raw stills. Its separate camera pages
+    # include useful context and sometimes use different names. Review new sites.
+    pages = json.loads((ROOT / "scripts/nl_pages.json").read_text())
+    for row, point in features(text):
+        if row["CamType"] != "CAM":
+            continue  # Omit message signs.
+        name = row["location"]
+        slug = pages[name]
+        region = "Labrador" if slug in {
+            "cacheriver-amec", "cartwrightjunction", "chateaupond", "churchillfalls",
+            "crookslake", "happyvalleygoosebay", "lanseauloup", "rangerlake-amec",
+            "trans-labrador", "wabush",
+        } else "Island of Newfoundland"
+        display = {"Grand Falls": "Grand Falls–Windsor", "Cartwright": "Cartwright Junction"}.get(name, name)
+        yield dict(city(str(row["objectid"]), display, region, "", point, (-68, 46, -52, 61)),
+                   page="https://www.gov.nl.ca/ti/roads/cameras/"+slug+"/")
+
+
+def surrey(text):
+    for row, point in features(text):
+        if not row["LOCATION"] or not (row["IMAGE"] or "").strip().endswith(".jpg"):
+            continue  # Only named intersections with a published JPEG.
+        page = quote(row["IMAGE"].strip(), safe=":/")
+        if page.startswith("https://cosmos.surrey.ca/TrafficCameraImages/"):
+            continue  # Legacy image host returned errors during verification.
+        if not re.fullmatch(r"https://stcameleonprod\.blob\.core\.windows\.net/prodcameleon-blob/TMCNVR\d+/[\w%-]+\.jpg", page):
+            raise ValueError("Unexpected Surrey camera link")
+        name = row["LOCATION"].strip()
+        yield dict(city(str(row["OBJECTID"]), name, "", "", point, (-124, 48, -122, 50)),
+                   page=page, group=name, orientation=row["CAMERA_NAME"])
+
+
+READERS = {"bc": drivebc, "calgary": calgary, "toronto": toronto, "ns": nova_scotia,
+           "nl": newfoundland, "van": vancouver, "surrey": surrey}
 
 
 def collect(area, config, fetch=urlopen):
