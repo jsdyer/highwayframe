@@ -1,9 +1,20 @@
 {
   "id": "highwayframe",
   "title": "Highway Frame",
-  "description": "Look up a B.C. highway camera and see the latest still DriveBC is serving, without the rest of the DriveBC site.",
+  "description": "Find highway cameras in B.C. and Nova Scotia, or check city streets and expressways in Calgary and Toronto.",
   "category": "places",
-  "tags": ["canada", "british columbia", "highways", "cameras", "drivebc"],
+  "tags": [
+    "canada",
+    "british columbia",
+    "highways",
+    "cameras",
+    "drivebc",
+    "nova scotia",
+    "calgary",
+    "toronto",
+    "road conditions",
+    "traffic cameras"
+  ],
   "icon": "camera",
   "url": "/highwayframe/",
   "source": "https://github.com/jsdyer/highwayframe",
@@ -12,13 +23,20 @@
   "data_info": {
     "mode": "snapshot",
     "cadence": "Weekly",
-    "detail": "The DriveBC HighwayCams list supplies camera names, highways and picture addresses. The stills themselves are requested from DriveBC when you open a camera.",
+    "detail": "DriveBC, Nova Scotia Public Works and the cities of Calgary and Toronto supply the camera lists and stills. The weekly check date tracks the oldest list. Check the time on each picture.",
     "probes": [
       {
-        "label": "Camera list",
+        "label": "Oldest camera list",
         "url": "https://coolcode.ca/highwayframe/data/status.json",
-        "path": ["retrieved"],
-        "count_at": { "path": ["cameras"], "unit": "cameras" }
+        "path": [
+          "retrieved"
+        ],
+        "count_at": {
+          "path": [
+            "cameras"
+          ],
+          "unit": "cameras"
+        }
       }
     ]
   }

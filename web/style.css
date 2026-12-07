@@ -59,3 +59,25 @@ footer { border-top: 1px solid var(--line); padding-block: 1.5rem; }
   .map { background: #1a2820; }
   .chips button, .actions button { color: #17201c; }
 }
+
+:root { --paper:#edf2f4; --surface:#fff; --ink:#1c3040; --muted:#405767; --line:#a9bcc7; --accent:#ffe08a; --mark:#af5000 }
+.mast { display:flex; align-items:center; gap:1rem }
+.mast img { width:clamp(48px,9vw,78px); height:auto }
+.mast h1,.mast p { margin:0 }
+.mast .eyebrow { font-size:.85rem; letter-spacing:.07em; text-transform:uppercase }
+.areas { margin:0 0 1rem }
+.areas button { background:var(--paper); color:var(--ink) }
+.areas button[aria-pressed=true] { background:#273744; color:#fff; outline-color:var(--accent) }
+.tools { display:flex; flex-wrap:wrap; gap:.65rem 1.2rem; align-items:center; font-size:.95rem }
+.tools button { border:1px solid var(--line); border-radius:.25rem; padding:.5rem .8rem; font:inherit; color:inherit; background:var(--surface); cursor:pointer }
+#map-note,#finding { margin:.85rem 0; max-width:none }
+.site { border-radius:.4rem; overflow:hidden; scroll-margin:5rem }
+.site figure>a { display:block }
+.site figure>a:focus-visible { outline-offset:-4px }
+.site figcaption { overflow-wrap:anywhere }
+details { margin-top:1.25rem; max-width:48rem }
+summary { font-weight:650; cursor:pointer }
+@media(prefers-color-scheme:dark) {
+  :root { --paper:#15222c; --surface:#223341; --ink:#f2f7fa; --muted:#c2d3de; --line:#698396; --mark:#ffc665 }
+  .areas button { color:var(--ink) }
+}

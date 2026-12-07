@@ -1,5 +1,1 @@
-{
-  "retrieved": "2026-12-01T06:57:02Z",
-  "cameras": 1041,
-  "highways": 56
-}
+{"retrieved":"2026-12-07T08:25:31Z","cameras":1657,"highways":66,"areas":{"bc":{"retrieved":"2026-12-07T08:25:31Z","cameras":1045,"retained":false},"calgary":{"retrieved":"2026-12-07T08:25:39Z","cameras":221,"retained":false},"toronto":{"retrieved":"2026-12-07T08:25:43Z","cameras":336,"retained":false},"ns":{"retrieved":"2026-12-07T08:25:50Z","cameras":55,"retained":false}}}

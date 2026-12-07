@@ -1,0 +1,71 @@
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from scripts.refresh import nova_scotia, refresh, toronto
+
+
+class RegionalDirectories(unittest.TestCase):
+    def test_nova_scotia_preserves_source_link_without_guessing_coordinates(self):
+        text = """<div class="imageSingle">
+          <a href="cameradetails.asp?id=Seal Island - East">
+            <img src="https://novascotia.ca/tran/webcam/secure/images/rwis_cam/Seal Island_2.jpg">
+          </a><div class="footer">Seal Island - East<br>(Hwy. 105)</div></div>"""
+        row, = nova_scotia(text)
+        self.assertEqual(row["highway"], "105")
+        self.assertIn("Seal%20Island", row["page"])
+        self.assertNotIn("lat", row)
+        with self.assertRaises(ValueError):
+            list(nova_scotia(text.replace("novascotia.ca", "example.org")))
+
+    def test_toronto_uses_current_image_and_only_single_points(self):
+        feature = {"properties": {"REC_ID": 8001, "MAINROAD": "YORK", "CROSSROAD": "BREMNER",
+                   "IMAGEURL": "https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc8001.jpg"},
+                   "geometry": {"type": "MultiPoint", "coordinates": [[-79.38, 43.64]]}}
+        def read():
+            return list(toronto(json.dumps({"features": [feature]})))
+        self.assertEqual(read()[0]["lat"], 43.64)
+        feature["geometry"]["coordinates"].append([-79.4, 43.65])
+        with self.assertRaises(ValueError):
+            read()
+
+    def test_new_city_record_and_partial_failure_keeps_actual_oldest_date(self):
+        row = {"camera_location": "New crossing", "camera_url": {"url": "https://trafficcam.calgary.ca/loc404.jpg"},
+               "point": {"coordinates": [-114.1, 51.1]}}
+        def fetch(url, timeout):
+            if url == "calgary":
+                return io.BytesIO(json.dumps([row]).encode())
+            return io.BytesIO(b"empty directory")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "web/data"
+            folder.mkdir(parents=True)
+            areas = {key: dict(minimum=1, feed=key, source=key) for key in ("calgary", "ns")}
+            (root / "web/config.json").write_text(json.dumps({"areas": areas}))
+            old = {"retrieved": "2026-01-01T00:00:00Z", "cameras": [{"id": "test"}]}
+            (folder / "ns.json").write_text(json.dumps(old))
+            refresh(root, fetch)
+            status = json.loads((folder / "status.json").read_text())
+            self.assertEqual(status["cameras"], 2)
+            self.assertEqual(status["retrieved"], old["retrieved"])
+            self.assertTrue(status["areas"]["ns"]["retained"])
+            self.assertEqual(json.loads((folder / "ns.json").read_text()), old)
+            saved = (folder / "calgary.json").read_text()
+            self.assertIn("New crossing", saved)
+            row["point"]["coordinates"].reverse()
+            with self.assertRaises(SystemExit):
+                refresh(root, fetch)
+            self.assertEqual((folder / "calgary.json").read_text(), saved)
+
+    def test_every_published_list_contributes_to_status(self):
+        folder = Path(__file__).resolve().parents[1] / "web/data"
+        status = json.loads((folder / "status.json").read_text())
+        counts = []
+        for area, report in status["areas"].items():
+            data = json.loads((folder / ("cameras.json" if area == "bc" else area+".json")).read_text())
+            self.assertEqual(report["retrieved"], data["retrieved"])
+            self.assertEqual(report["cameras"], len(data["cameras"]))
+            counts.append(report["cameras"])
+        self.assertEqual(sum(counts), status["cameras"])

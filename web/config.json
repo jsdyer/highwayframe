@@ -1,13 +1,122 @@
 {
-  "presets": [
-    {"label": "Langley", "query": "Langley"},
-    {"label": "Highway 1", "query": "1"},
-    {"label": "Highway 10", "query": "10"},
-    {"label": "Highway 99", "query": "99"},
-    {"label": "Coquihalla", "query": "Coquihalla"},
-    {"label": "Hope", "query": "Hope"},
-    {"label": "Massey", "query": "Massey"}
-  ],
   "placeLimit": 12,
-  "mapStyle": "https://tiles.openfreemap.org/styles/positron"
+  "mapStyle": "https://tiles.openfreemap.org/styles/positron",
+  "areas": {
+    "bc": {
+      "label": "British Columbia",
+      "credit": "DriveBC",
+      "source": "https://catalogue.data.gov.bc.ca/dataset/bc-highwaycams",
+      "feed": "https://catalogue.data.gov.bc.ca/dataset/6b39a910-6c77-476f-ac96-7b4f18849b1c/resource/a9d52d85-8402-4ce7-b2ac-a2779837c48a/download/webcams.csv",
+      "minimum": 400,
+      "presets": [
+        {
+          "label": "Langley",
+          "query": "Langley"
+        },
+        {
+          "label": "Highway 1",
+          "query": "1"
+        },
+        {
+          "label": "Highway 10",
+          "query": "10"
+        },
+        {
+          "label": "Highway 99",
+          "query": "99"
+        },
+        {
+          "label": "Coquihalla",
+          "query": "Coquihalla"
+        },
+        {
+          "label": "Hope",
+          "query": "Hope"
+        },
+        {
+          "label": "Revelstoke",
+          "query": "Revelstoke"
+        }
+      ]
+    },
+    "calgary": {
+      "label": "Calgary, AB",
+      "credit": "City of Calgary",
+      "source": "https://data.calgary.ca/Transportation-Transit/Traffic-Cameras/k7p9-kppz",
+      "feed": "https://data.calgary.ca/resource/k7p9-kppz.json?$limit=5000",
+      "minimum": 100,
+      "presets": [
+        {
+          "label": "Deerfoot",
+          "query": "Deerfoot"
+        },
+        {
+          "label": "Glenmore",
+          "query": "Glenmore"
+        },
+        {
+          "label": "Macleod",
+          "query": "Macleod"
+        },
+        {
+          "label": "Crowchild",
+          "query": "Crowchild"
+        }
+      ]
+    },
+    "toronto": {
+      "label": "Toronto, ON",
+      "credit": "City of Toronto",
+      "source": "https://open.toronto.ca/dataset/a3309088-5fd4-4d34-8297-77c8301840ac/",
+      "feed": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/a3309088-5fd4-4d34-8297-77c8301840ac/resource/4a568300-c7f8-496d-b150-dff6f5dc6d4f/download/traffic-camera-list-4326.geojson",
+      "minimum": 150,
+      "presets": [
+        {
+          "label": "Gardiner",
+          "query": "Gardiner"
+        },
+        {
+          "label": "Don Valley",
+          "query": "Don Valley"
+        },
+        {
+          "label": "Yonge",
+          "query": "Yonge"
+        },
+        {
+          "label": "Bremner",
+          "query": "Bremner"
+        }
+      ]
+    },
+    "ns": {
+      "label": "Nova Scotia",
+      "credit": "Crown copyright © Government of Nova Scotia",
+      "source": "https://novascotia.ca/tran/cameras/all.asp",
+      "feed": "https://novascotia.ca/tran/cameras/all.asp",
+      "minimum": 25,
+      "presets": [
+        {
+          "label": "Bedford",
+          "query": "Bedford"
+        },
+        {
+          "label": "Cobequid Pass",
+          "query": "Cobequid Pass"
+        },
+        {
+          "label": "Seal Island",
+          "query": "Seal Island"
+        },
+        {
+          "label": "Cape Smokey",
+          "query": "Cape Smokey"
+        },
+        {
+          "label": "Highway 104",
+          "query": "104"
+        }
+      ]
+    }
+  }
 }

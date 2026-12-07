@@ -31,3 +31,23 @@ test("picture addresses stay on DriveBC", () => {
   assert.equal(imageUrl({ id: "292" }, "https://www.drivebc.ca/images/"), "https://www.drivebc.ca/images/292.jpg");
   assert.equal(imageUrl({ id: "1", image: "https://example.com/1.jpg" }), "https://www.drivebc.ca/images/1.jpg");
 });
+
+test("provider IDs do not collide and a bad regional URL never requests a BC picture", () => {
+  const city = { ...hwy1, area: "calgary", image: "https://trafficcam.calgary.ca/loc292.jpg" };
+  assert.equal(groupCameras([hwy1,city]).length, 2);
+  assert.equal(imageUrl(city), city.image);
+  assert.equal(imageUrl({...city,image:"https://trafficcam.calgary.ca.example.org/loc292.jpg"}), "");
+  assert.equal(cameraMatches(hwy10,"Highway 1"),false);
+  assert.equal(cameraMatches(hwy1,"Hwy 1"),true);
+  assert.equal(cameraMatches({name:"Kelly’s Mountain"},"Kellys Mountain"),true);
+});
+
+test("every listed picture has an approved URL and each shortcut finds a real camera", async () => {
+  const {readFileSync} = await import("node:fs");
+  const read = path => JSON.parse(readFileSync(new URL("../web/"+path,import.meta.url)));
+  for(const [area,source] of Object.entries(read("config.json").areas)) {
+    const rows = read("data/"+(area==="bc"?"cameras":area)+".json").cameras;
+    for(const row of rows) assert.equal(imageUrl({...row,area}),row.image);
+    for(const preset of source.presets) assert.ok(rows.some(row=>cameraMatches(row,preset.query)),preset.label);
+  }
+});

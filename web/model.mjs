@@ -4,24 +4,25 @@ export function formatWhen(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value || "date not published");
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Vancouver",
+    timeZone: "UTC",
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(date).replace(/\./g, "");
+  }).format(date).replace(/\./g, "")+" UTC";
+}
+
+function fold(value) {
+  return String(value || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+    .replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 export function cameraMatches(camera, query) {
-  const terms = String(query || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return true;
-  const highway = String(camera?.highway || "").toLowerCase();
-  const words = `${camera?.name || ""} ${camera?.caption || ""} ${camera?.region || ""}`.toLowerCase();
-  if (terms.length === 1 && /^\d+[a-z]?$/i.test(terms[0])) return highway === terms[0];
-  return terms.every((term) => {
-    if (/^\d+[a-z]?$/i.test(term)) {
-      return highway === term || new RegExp(`(?:^|[^0-9])${term}(?![0-9])`, "i").test(words);
-    }
-    return words.includes(term);
-  });
+  const clean = fold(query).replace(/\b(?:highway|hwy|trunk)\s*(\d+[a-z]?)\b/g, "$1");
+  const highway = fold(camera.highway);
+  if (/^\d+[a-z]?$/.test(clean)) return highway === clean;
+  const words = fold([camera.name, camera.caption, camera.region, camera.areaName, camera.area, highway].join(" "));
+  return clean.split(" ").every(term => /^\d+[a-z]?$/.test(term)
+    ? new RegExp(`(?:^| )${term}(?: |$)`).test(words)
+    : words.includes(term));
 }
 
 export function siteName(name) {
@@ -32,12 +33,14 @@ export function siteName(name) {
 export function groupCameras(cameras) {
   const groups = new Map();
   for (const camera of cameras || []) {
-    const id = String(camera.group || camera.id || "");
-    if (!id) continue;
+    const local = String(camera.group || camera.id || "");
+    if (!local) continue;
+    const id = (camera.area || "bc") + ":" + local;
     let group = groups.get(id);
     if (!group) {
       group = {
         id,
+        area: camera.area || "bc",
         name: siteName(camera.name),
         highway: camera.highway || "",
         region: camera.region || "",
@@ -59,10 +62,23 @@ export function groupCameras(cameras) {
   return [...groups.values()];
 }
 
-export function imageUrl(camera, imageBase) {
-  if (typeof camera?.image === "string" && camera.image.startsWith("https://www.drivebc.ca/")) return camera.image;
-  const base = String(imageBase || "https://www.drivebc.ca/images/").replace(/\/?$/, "/");
-  return camera?.id ? `${base}${camera.id}.jpg` : "";
+const images = {
+  bc: /^https:\/\/www\.drivebc\.ca\/images\/\d+\.jpg$/,
+  calgary: /^https:\/\/trafficcam\.calgary\.ca\/loc\d+\.jpg$/,
+  toronto: /^https:\/\/opendata\.toronto\.ca\/transportation\/tmc\/rescucameraimages\/CameraImages\/loc\d+\.jpg$/,
+  ns: /^https:\/\/novascotia\.ca\/tran\/webcam\/secure\/images\/rwis_cam\/[\w%'-]+\.jpg$/,
+};
+
+export function imageUrl(camera) {
+  const area = camera?.area || "bc";
+  if (Object.hasOwn(images, area) && images[area].test(camera.image)) return camera.image;
+  return area === "bc" && /^\d+$/.test(camera.id) ? `https://www.drivebc.ca/images/${camera.id}.jpg` : "";
+}
+
+export function cameraPage(camera) {
+  if ((camera.area || "bc") === "bc" && camera.page?.startsWith("https://www.drivebc.ca/")) return camera.page;
+  if (camera.area === "ns" && camera.page?.startsWith("https://novascotia.ca/tran/cameras/cameradetails.asp?id=")) return camera.page;
+  return imageUrl(camera);
 }
 
 export function boundsFor(groups) {

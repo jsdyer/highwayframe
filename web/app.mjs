@@ -1,4 +1,4 @@
-import { boundsFor, cameraMatches, formatWhen, groupCameras, imageUrl } from "./model.mjs";
+import { boundsFor, cameraPage, cameraMatches, formatWhen, groupCameras, imageUrl } from "./model.mjs?v=20261207";
 
 const queryInput = document.querySelector("#query");
 const presets = document.querySelector("#presets");
@@ -6,22 +6,27 @@ const finding = document.querySelector("#finding");
 const map = document.querySelector("#map");
 const frames = document.querySelector("#frames");
 const more = document.querySelector("#more");
-const state = { file: null, config: { presets: [], placeLimit: 12 }, shown: 12, pending: [] };
+const areas = document.querySelector("#areas");
+const state = { cameras: [], sources: {}, area: "", shown: 12, limit: 12, pending: [] };
 
 function clear(node) {
-  while (node.firstChild) node.removeChild(node.firstChild);
+  node.replaceChildren();
 }
 
-function remember(value) {
-  try { localStorage.setItem("coolcode:highwayframe:query", value); } catch { /* private mode */ }
+function remember() {
+  try {
+    localStorage.setItem("coolcode:highwayframe:query", queryInput.value);
+    localStorage.setItem("coolcode:highwayframe:area", state.area);
+  } catch { /* private mode */ }
 }
 
-function recall() {
-  try { return localStorage.getItem("coolcode:highwayframe:query") || ""; } catch { return ""; }
+function recall(key) {
+  try { return localStorage.getItem("coolcode:highwayframe:" + key); } catch { return null; }
 }
 
 function matches() {
-  return groupCameras((state.file?.cameras || []).filter((camera) => cameraMatches(camera, queryInput.value)));
+  return groupCameras(state.cameras.filter(camera =>
+    (!state.area || state.area === camera.area) && cameraMatches(camera, queryInput.value)));
 }
 
 function cameraFeatures(groups) {
@@ -52,7 +57,7 @@ function paintMap() {
   state.map.getSource("cameras").setData(cameraFeatures(state.pending));
   state.map.resize();
   const bounds = boundsFor(state.pending);
-  if (!bounds) return;
+  if (!bounds || map.hidden) return;
   state.map.fitBounds([[bounds.minLon, bounds.minLat], [bounds.maxLon, bounds.maxLat]], { padding: 40, animate: false, maxZoom: 13 });
 }
 
@@ -101,11 +106,12 @@ function ensureMap() {
         open.className = "open-camera";
         open.textContent = group.views.length === 1 ? "View camera" : `View ${group.views.length} cameras`;
         open.addEventListener("click", () => {
-          if (state.shown <= index) {
-            state.shown = index + 1;
+          // A distant pin should never require rendering hundreds of earlier cards.
+          if (!Array.from(frames.children).some(card => card.dataset.site === group.id)) {
+            state.pinned = group.id;
             drawFrames(state.pending);
           }
-          const card = frames.children[index];
+          const card = Array.from(frames.children).find(card => card.dataset.site === group.id);
           card.focus({ preventScroll: true });
           card.scrollIntoView({ block: "start" });
         });
@@ -126,7 +132,15 @@ function ensureMap() {
 
 function drawMap(groups) {
   state.pending = groups;
-  ensureMap();
+  const placed = groups.filter(group => Number.isFinite(group.lat) && Number.isFinite(group.lon)).length;
+  map.hidden = !placed;
+  const missing = groups.length - placed;
+  document.querySelector("#map-note").textContent = [
+    placed && "Select a dot to jump to its pictures.",
+    missing && (state.area === "ns" ? "Nova Scotia publishes place names without coordinates here. Browse the pictures below." :
+      missing.toLocaleString("en-CA")+" sites without coordinates appear only in the list."),
+  ].filter(Boolean).join(" ");
+  if (placed) ensureMap();
   paintMap();
 }
 
@@ -134,109 +148,180 @@ function siteTitle(group) {
   return group.highway ? `Highway ${group.highway} · ${group.name}` : group.name;
 }
 
-function drawFrames(groups) {
+function drawFrames(groups, reload=false) {
   clear(frames);
-  for (const group of groups.slice(0, state.shown)) {
+  const shown = groups.slice(0, state.shown);
+  const pinned = groups.find(group => group.id === state.pinned);
+  if (pinned && !shown.includes(pinned)) shown.unshift(pinned);
+  for (const group of shown) {
+    const source = state.sources[group.area];
     const card = document.createElement("article");
     card.className = "site";
+    card.dataset.site = group.id;
     const heading = document.createElement("h3");
     heading.textContent = siteTitle(group);
     card.tabIndex = -1;
     card.setAttribute("aria-label", heading.textContent);
     const meta = document.createElement("p");
-    meta.textContent = [group.region, `${group.views.length} ${group.views.length === 1 ? "direction" : "directions"}`].filter(Boolean).join(" · ");
+    meta.textContent = [source.label, group.region, group.views.length > 1 ? group.views.length+" views" : ""].filter(Boolean).join(" · ");
     const views = document.createElement("div");
     views.className = "views";
     for (const camera of group.views) {
       const figure = document.createElement("figure");
-      const src = imageUrl(camera, state.file?.imageBase);
+      const src = imageUrl(camera);
+      const page = cameraPage(camera) || source.source;
       const caption = document.createElement("figcaption");
-      caption.textContent = camera.caption || camera.name || "DriveBC camera";
-      if (typeof camera.page === "string" && camera.page.startsWith("https://www.drivebc.ca/")) {
-        const link = document.createElement("a");
-        link.href = camera.page;
-        link.rel = "noreferrer noopener";
-        link.textContent = "DriveBC camera page";
-        caption.append(document.createTextNode(" · "), link);
-      }
+      caption.textContent = [camera.caption,source.credit].filter(Boolean).join(" · ")+" · ";
+      caption.append(anchor(page, page === src ? "Open still" : "Camera page"));
+      const miss = document.createElement("p");
+      miss.className = "miss";
+      miss.textContent = "This picture is unavailable. Check the operator’s source below.";
       if (src) {
         const image = document.createElement("img");
-        image.alt = camera.caption || camera.name || "Highway camera";
+        image.alt = "Open "+(camera.caption || camera.name)+" camera";
         image.loading = "lazy";
         image.decoding = "async";
-        image.addEventListener("error", () => {
-          image.remove();
-          const miss = document.createElement("p");
-          miss.className = "miss";
-          miss.textContent = "DriveBC did not return this still.";
-          figure.insertBefore(miss, caption);
-        });
-        image.src = src;
-        figure.append(image);
-      }
+        const link = anchor(page, "");
+        image.addEventListener("error", () => link.replaceWith(miss));
+        image.src = reload ? src+"?refresh="+Date.now() : src;
+        link.append(image);
+        figure.append(link);
+      } else figure.append(miss);
       figure.append(caption);
       views.append(figure);
     }
     card.append(heading, meta, views);
     frames.append(card);
   }
-  const left = groups.length - Math.min(state.shown, groups.length);
+  const left = groups.length - shown.length;
   more.hidden = left <= 0;
-  more.textContent = `Show the rest (${left.toLocaleString("en-CA")} sites)`;
+  more.textContent = "Show more ("+left.toLocaleString("en-CA")+" left)";
+}
+
+function anchor(url, label) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.rel = "noreferrer noopener";
+  a.textContent = label;
+  return a;
 }
 
 function render() {
+  state.shown = state.limit;
+  state.pinned = null;
   const groups = matches();
   const asked = queryInput.value.trim();
-  const saved = state.file?.retrieved ? formatWhen(state.file.retrieved) : "an unknown date";
-  const lead = asked
-    ? `${groups.length.toLocaleString("en-CA")} camera sites match “${asked}”.`
-    : `${groups.length.toLocaleString("en-CA")} camera sites are in the saved list.`;
-  finding.textContent = `${lead} The list was saved ${saved}. Each picture is the latest still DriveBC is serving, not a picture from that day.`;
-  for (const button of presets.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", button.dataset.query === asked ? "true" : "false");
+  const count = groups.length.toLocaleString("en-CA");
+  const placed = groups.length === 1 ? "camera site" : "camera sites";
+  const dates = new Set(Object.values(state.sources).map(source => source.retrieved));
+  const date = state.area ? state.sources[state.area].retrieved : [...dates].sort()[0];
+  const label = !state.area && dates.size > 1 ? "Oldest list" : "List saved";
+  finding.textContent = count+" "+placed+(asked ? " for “"+asked+"”" : "")+". "+
+    (groups.length ? label+" "+formatWhen(date)+". Check each picture’s own timestamp." :
+      "Try a shorter place name, clear the search or choose another area.");
+  for (const button of areas.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.area === state.area));
   }
+  for (const button of presets.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.query === asked));
+  }
+  const params = new URLSearchParams({area:state.area,q:asked});
+  document.querySelector("#share").href = "#"+params;
+  document.querySelector("#reload").disabled = !groups.length;
   drawMap(groups);
   drawFrames(groups);
-  remember(queryInput.value);
 }
 
-async function main() {
-  try {
-    const [config, file] = await Promise.all([
-      fetch(new URL("./config.json", import.meta.url)).then((response) => response.json()),
-      fetch(new URL("./data/cameras.json", import.meta.url)).then((response) => response.json()),
-    ]);
-    state.config = config;
-    state.file = file;
-  } catch {
-    finding.textContent = "The camera list could not be read. The last good copy was not replaced.";
-    return;
-  }
-  state.shown = Number(state.config.placeLimit) || 12;
-  for (const preset of state.config.presets || []) {
+function select(area, query, save=true) {
+  state.area = Object.hasOwn(state.sources,area) ? area : "";
+  queryInput.value = query;
+  clear(presets);
+  const suggestions = state.area ? state.sources[state.area].presets :
+    Object.values(state.sources).map(source => source.presets?.[0]).filter(Boolean);
+  for (const preset of [...(suggestions || []),{label:"Show all",query:""}]) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.query = preset.query;
     button.textContent = preset.label;
     button.addEventListener("click", () => {
       queryInput.value = preset.query;
-      state.shown = Number(state.config.placeLimit) || 12;
-      render();
+      changed();
     });
     presets.append(button);
   }
-  queryInput.value = recall() || state.config.presets?.[0]?.query || "Langley";
-  queryInput.addEventListener("input", () => {
-    state.shown = Number(state.config.placeLimit) || 12;
-    render();
-  });
-  more.addEventListener("click", () => {
-    state.shown = matches().length;
-    render();
-  });
-  window.addEventListener("resize", () => { if (state.map) state.map.resize(); });
+  if (save) changed();
+  else render();
+}
+
+function changed() {
+  remember();
   render();
+  // Fragments stay out of HTTP requests. Replace the current entry while typing.
+  history.replaceState(null, "", document.querySelector("#share").href);
+}
+
+function readSelection() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (params.has("area") || params.has("q")) select(params.get("area"),params.get("q") || "",false);
+  else select(recall("area"),recall("query") ?? state.sources.bc?.presets?.[0]?.query ?? "Langley",false);
+}
+
+async function read(path) {
+  const r = await fetch(new URL(path,import.meta.url));
+  if (!r.ok) throw Error("Missing directory");
+  return r.json();
+}
+
+async function main() {
+  try {
+    state.config = await read("./config.json");
+    state.limit = Number(state.config.placeLimit) || 12;
+    const definitions = state.config.areas || {bc:{label:"British Columbia",credit:"DriveBC",source:"https://www.drivebc.ca/",presets:state.config.presets}};
+    const status = await read("./data/status.json").catch(()=>null);
+    const keys = Object.keys(definitions);
+    const lists = await Promise.all(keys.map(key => read("./data/"+(key==="bc"?"cameras":key)+".json").catch(()=>null)));
+    const warnings = [];
+    for (const [index,key] of keys.entries()) {
+      const file = lists[index], source = definitions[key];
+      if (!file?.cameras?.length) {
+        warnings.push(source.label+" could not be loaded.");
+        continue;
+      }
+      state.sources[key] = {...source,retrieved:file.retrieved};
+      state.cameras.push(...file.cameras.map(camera => ({...camera,area:key,areaName:source.label})));
+      const retained = status?.areas?.[key]?.retained && status.areas[key].retrieved === file.retrieved;
+      if (retained) warnings.push(source.label+" is using its earlier directory from "+formatWhen(file.retrieved)+".");
+      const row = document.createElement("li");
+      row.append(anchor(file.source || source.source,source.label), " · "+file.cameras.length.toLocaleString("en-CA")+" cameras · "+formatWhen(file.retrieved));
+      document.querySelector("#sources").append(row);
+    }
+    if (!state.cameras.length) throw Error("No directories");
+    const warning = document.querySelector("#unavailable");
+    warning.hidden = !warnings.length;
+    warning.textContent = warnings.join(" ");
+  } catch {
+    finding.textContent = "The camera lists could not be read. Try reloading or use the official road links below.";
+    map.hidden = true;
+    return;
+  }
+  for (const [key,source] of [["",{label:"All areas"}],...Object.entries(state.sources)]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.area = key;
+    button.textContent = source.label;
+    button.addEventListener("click",()=>select(key,""));
+    areas.append(button);
+  }
+  queryInput.addEventListener("input", changed);
+  more.addEventListener("click", () => {
+    state.shown += state.limit;
+    drawFrames(state.pending);
+  });
+  document.querySelector("#reload").addEventListener("click",()=>drawFrames(state.pending,true));
+  document.querySelector("#jump").addEventListener("click",()=>{ frames.focus(); frames.scrollIntoView({block:"start"}); });
+  window.addEventListener("resize", () => { if (state.map) state.map.resize(); });
+  window.addEventListener("hashchange",()=>{ if (!location.hash || location.hash.includes("=")) readSelection(); });
+  readSelection();
 }
 
 main();
