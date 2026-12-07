@@ -83,3 +83,9 @@ summary { font-weight:650; cursor:pointer }
 }
 .source-view { display:block; padding:.85rem; border-top:1px solid var(--line); font-weight:650; overflow-wrap:anywhere }
 .map .maplibregl-popup-content a.source-view { color:#06498a; padding:.5rem 0 0; border:0 }
+
+.inline-choice { display:flex; align-items:center; gap:.6rem; margin:.9rem 0 .15rem; min-height:44px; cursor:pointer }
+.inline-choice input { width:1.25rem; height:1.25rem; min-height:0; flex:none; accent-color:#196142 }
+#display-count { margin:.1rem 0; font-weight:650 }
+.display-help { margin:.25rem 0; color:var(--muted) }
+.display-help summary { cursor:pointer; text-decoration:underline; text-underline-offset:.2em }

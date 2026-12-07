@@ -3,7 +3,7 @@
 [Open Highway Frame](https://coolcode.ca/highwayframe/) to browse road cameras across seven official directories.
 
 <!-- coolcode:guide -->
-Search Langley, Deerfoot Trail, the Gardiner Expressway or Seal Island. Try Wabush in Labrador, Cambie Street in Vancouver or 152 Street in Surrey to open pictures at the source. Select a map dot or browse the list. Nova Scotia has a list without map pins. Check each picture’s timestamp.
+Search Langley, Deerfoot Trail, the Gardiner Expressway or Seal Island. Try Wabush in Labrador, Cambie Street in Vancouver or 152 Street in Surrey to open pictures at the source. Use the checkbox to limit the map and list to pictures shown here. A shared search keeps that choice. Select a map dot or browse the list. Nova Scotia has a list without map pins. Check each picture’s timestamp.
 <!-- /coolcode:guide -->
 
 ## Reading the list
@@ -13,6 +13,12 @@ Choose an area to clear the old search. All areas searches across all seven dire
 The browser groups DriveBC directions by site and keeps different providers separate. A map dot jumps to the corresponding pictures without loading all the earlier results. Nova Scotia supplies labels without coordinates in this directory, so its pictures stay in the list. The dates describe directory checks. Operators can delay or withdraw a picture, and a returned image may itself be an outage notice. Check [Road Pulse](https://coolcode.ca/roadpulse/) and official reports before travelling.
 
 Search terms stay in the URL fragment and local browser storage. Opening a shared link does not overwrite the remembered search. Map tiles come from [OpenFreeMap](https://openfreemap.org/) Positron using OpenStreetMap, drawn with MapLibre GL 5.15.0 in `web/vendor/` (BSD-3-Clause). Pictures load directly from the operator. The repository holds links and directory fields only.
+
+## Which cameras appear here?
+
+The count above the map separates individual views shown here from links that open elsewhere. Several views can share one site. The checkbox filters both pins and cards and is included in shared links as `inline=1`. It tests whether the directory has an approved inline URL. It cannot guarantee that an operator is serving a current picture.
+
+DriveBC, Calgary, Toronto and Nova Scotia stills load directly. The [Vancouver terms](https://vancouver.ca/your-government/terms-of-use.aspx), [Surrey conditions](https://www.surrey.ca/about-surrey/accessibility-services/using-surreyca/conditions-of-use) and [provincial copyright notice](https://www.gov.nl.ca/disclaimer/) did not establish specific image reuse permission for all three other directories. We link out pending clarification. Directory metadata and photographs can have different terms. Revisit each source separately when adding permission or an approved image feed.
 
 ## Sources and reuse
 

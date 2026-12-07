@@ -1,7 +1,8 @@
-import { boundsFor, cameraPage, cameraMatches, formatWhen, groupCameras, imageUrl } from "./model.mjs?v=20261207b";
+import { boundsFor, cameraPage, cameraMatches, formatWhen, groupCameras, imageUrl } from "./model.mjs?v=20261207c";
 
 const queryInput = document.querySelector("#query");
 const presets = document.querySelector("#presets");
+const inlineOnly = document.querySelector("#inline-only");
 const finding = document.querySelector("#finding");
 const map = document.querySelector("#map");
 const frames = document.querySelector("#frames");
@@ -25,8 +26,14 @@ function recall(key) {
 }
 
 function matches() {
-  return groupCameras(state.cameras.filter(camera =>
-    (!state.area || state.area === camera.area) && cameraMatches(camera, queryInput.value)));
+  const matching = state.cameras.filter(camera =>
+    (!state.area || state.area === camera.area) && cameraMatches(camera, queryInput.value));
+  const inline = matching.filter(camera => imageUrl(camera));
+  const outside = matching.length - inline.length;
+  const counts = document.querySelector("#display-count");
+  counts.textContent = inline.length.toLocaleString("en-CA")+" views here · "+
+    outside.toLocaleString("en-CA")+" at the source"+(inlineOnly.checked && outside ? " (hidden)" : "");
+  return groupCameras(inlineOnly.checked ? inline : matching);
 }
 
 function cameraFeatures(groups) {
@@ -234,7 +241,10 @@ function render() {
   const dates = new Set(Object.values(state.sources).map(source => source.retrieved));
   const date = state.area ? state.sources[state.area].retrieved : [...dates].sort()[0];
   const label = !state.area && dates.size > 1 ? "Oldest list" : "List saved";
-  finding.textContent = count+" "+placed+(asked ? " for “"+asked+"”" : "")+". "+
+  const filteredOut = !groups.length && inlineOnly.checked && state.cameras.some(camera =>
+    (!state.area || state.area === camera.area) && cameraMatches(camera, queryInput.value));
+  finding.textContent = filteredOut ?
+    "These pictures open at the source. Clear the checkbox above to see the links." : count+" "+placed+(asked ? " for “"+asked+"”" : "")+". "+
     (groups.length ? label+" "+formatWhen(date)+". Check each picture’s own timestamp." :
       "Try a shorter place name, clear the search or choose another area.");
   for (const button of areas.querySelectorAll("button")) {
@@ -244,11 +254,13 @@ function render() {
     button.setAttribute("aria-pressed", String(button.dataset.query === asked));
   }
   const params = new URLSearchParams({area:state.area,q:asked});
+  if (inlineOnly.checked) params.set("inline","1");
   document.querySelector("#share").href = "#"+params;
   const externalOnly = groups.length && groups.every(group => group.views.every(camera => !imageUrl(camera)));
   document.querySelector("#reload").hidden = Boolean(externalOnly);
   document.querySelector("#reload").disabled = !groups.length;
-  if (externalOnly) finding.textContent += " Open a link below to see the operator’s picture.";
+  if (externalOnly) finding.textContent += " These pictures open at the source. Select a pin or a link below.";
+  document.querySelector("#jump").hidden = !groups.length;
   drawMap(groups);
   drawFrames(groups);
 }
@@ -283,6 +295,7 @@ function changed() {
 
 function readSelection() {
   const params = new URLSearchParams(location.hash.slice(1));
+  inlineOnly.checked = params.get("inline")==="1";
   if (params.has("area") || params.has("q")) select(params.get("area"),params.get("q") || "",false);
   else select(recall("area"),recall("query") ?? state.sources.bc?.presets?.[0]?.query ?? "Langley",false);
 }
@@ -295,7 +308,7 @@ async function read(path) {
 
 async function main() {
   try {
-    state.config = await read("./config.json?v=20261207b");
+    state.config = await read("./config.json?v=20261207c");
     state.limit = Number(state.config.placeLimit) || 12;
     const definitions = state.config.areas || {bc:{label:"British Columbia",credit:"DriveBC",source:"https://www.drivebc.ca/",presets:state.config.presets}};
     const status = await read("./data/status.json").catch(()=>null);
@@ -333,6 +346,7 @@ async function main() {
     button.addEventListener("click",()=>select(key,""));
     areas.append(button);
   }
+  inlineOnly.addEventListener("change", changed);
   queryInput.addEventListener("input", changed);
   more.addEventListener("click", () => {
     state.shown += state.limit;

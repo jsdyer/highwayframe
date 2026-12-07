@@ -7,10 +7,10 @@
   <title>Highway Frame · Canadian highway and city traffic cameras</title>
   <link rel="icon" href="./road.svg" type="image/svg+xml">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="./style.css?v=20261207b">
+  <link rel="stylesheet" href="./style.css?v=20261207c">
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
   <script src="./vendor/maplibre-gl.js"></script>
-  <script type="module" src="./app.mjs?v=20261207b"></script>
+  <script type="module" src="./app.mjs?v=20261207c"></script>
   {{VISIT_COUNTER}}
 <link rel="canonical" href="https://coolcode.ca/highwayframe/">
 </head>
@@ -32,6 +32,13 @@
         </div>
       </div>
       <div class="chips" id="presets"></div>
+      <label class="inline-choice"><input id="inline-only" type="checkbox"> Only show pictures I can view here</label>
+      <p id="display-count"></p>
+      <details class="display-help"><summary>Why do some cameras open elsewhere?</summary>
+        <p>DriveBC, Calgary, Toronto and Nova Scotia supply stills we display here. Your browser loads them from the operator. A camera may be offline or show an older picture.</p>
+        <p>Vancouver and Newfoundland and Labrador open the operator’s camera page. Surrey links straight to the city’s still image. We could verify the directory links but could not confirm permission to show those pictures here. A source link by itself says nothing about whether a camera is working.</p>
+        <p>See the terms for <a href="https://vancouver.ca/your-government/terms-of-use.aspx">Vancouver</a>, <a href="https://www.surrey.ca/about-surrey/accessibility-services/using-surreyca/conditions-of-use">Surrey</a> and <a href="https://www.gov.nl.ca/disclaimer/">Newfoundland and Labrador</a>.</p>
+      </details>
       <p id="finding" role="status" aria-live="polite">Reading the camera list.</p>
       <p id="unavailable" role="status" hidden></p>
       <div class="tools"><a id="share" href="./">Link to this search</a> <button type="button" id="reload">Reload pictures</button> <button type="button" id="jump">Jump to cameras ↓</button></div>
