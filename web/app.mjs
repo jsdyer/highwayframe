@@ -188,7 +188,7 @@ function drawFrames(groups, reload=false) {
         const n = group.views.length > 1 ? " "+(views.childElementCount+1) : "";
         const suffix = camera.orientation?.split("_").pop();
         const direction = {quadN:"North",quadS:"South",quadE:"East",quadW:"West",pano:"Panorama"}[suffix];
-        const label = group.area === "surrey" ? "Open still"+n+(direction ? " · "+direction : "") : "Open camera page";
+        const label = camera.unavailable ? "Out of order at last check · Open camera page" : group.area === "surrey" ? "Open still"+n+(direction ? " · "+direction : "") : "Open camera page";
         const link = anchor(page, label+" · "+source.credit+" ↗");
         link.className = "source-view";
         link.setAttribute("aria-label", label+" · "+source.credit+" · "+group.name);

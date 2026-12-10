@@ -20,6 +20,20 @@ class RegionalDirectories(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(nova_scotia(text.replace("novascotia.ca", "example.org")))
 
+    def test_nova_scotia_outage_keeps_the_station_and_validates_both_quote_styles(self):
+        text = """<div class="imageSingle"><a href="cameradetails.asp?id=Point Cross">
+          <img src='https://novascotia.ca/tran/webcam/secure/images/rwis_cam/OutofOrder.jpg'>
+          </a><div class="footer">Point Cross</div></div>"""
+        live = text.replace("Point Cross", "Another").replace("OutofOrder", "Another")
+        outage, other = nova_scotia(text + live)
+        self.assertTrue(outage["unavailable"])
+        self.assertEqual(outage["image"], "")
+        self.assertTrue(outage["page"].endswith("id=Point%20Cross"))
+        self.assertFalse(other["unavailable"])
+        self.assertTrue(other["image"].endswith("/Another.jpg"))
+        with self.assertRaises(ValueError):
+            list(nova_scotia(text.replace("novascotia.ca", "example.org")))
+
     def test_toronto_uses_current_image_and_only_single_points(self):
         feature = {"properties": {"REC_ID": 8001, "MAINROAD": "YORK", "CROSSROAD": "BREMNER",
                    "IMAGEURL": "https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc8001.jpg"},

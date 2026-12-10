@@ -97,18 +97,23 @@ def nova_scotia(text):
     # highway descriptions but no coordinates. Never guess a point from a name.
     cards = re.split(r'<div\s+class="imageSingle">', text, flags=re.I)
     for card in cards[1:]:
-        link = re.search(r'href="cameradetails\.asp\?id=([^"]+)">\s*<img\s+src="([^"]+)"', card, re.I)
+        link = re.search(
+            r"""href=(["'])cameradetails\.asp\?id=(.+?)\1>\s*<img\s+src=(["'])(.+?)\3""",
+            card, re.I,
+        )
         footer = re.search(r'<div\s+class="footer">(.*?)</div>', card, re.I | re.S)
         if not link or not footer:
             raise ValueError("Nova Scotia camera card changed")
-        ident, image = map(html.unescape, link.groups())
+        ident, image = map(html.unescape, link.group(2, 4))
         if not re.fullmatch(r"https://novascotia\.ca/tran/webcam/secure/images/rwis_cam/[\w '\-]+\.jpg", image):
             raise ValueError(f"Unexpected Nova Scotia picture address for {ident}")
         label = " ".join(html.unescape(re.sub("<[^>]+>", " ", footer[1])).split())
         name, _, location = label.partition(" (")
         route = re.search(r"\b(?:Hwy\.?|Highway|Trunk)\s*(\d+)\b", label, re.I)
+        unavailable = image.lower().endswith("/outoforder.jpg")
         yield dict(id=ident, name=name, highway=route[1] if route else "", region=location.rstrip(")"),
-                   image=quote(image, safe=":/"), page="https://novascotia.ca/tran/cameras/cameradetails.asp?id="+quote(ident))
+                   unavailable=unavailable, image="" if unavailable else quote(image, safe=":/"),
+                   page="https://novascotia.ca/tran/cameras/cameradetails.asp?id="+quote(ident))
 
 
 def vancouver(text):

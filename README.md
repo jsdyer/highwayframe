@@ -30,6 +30,8 @@ DriveBC, Calgary, Toronto and Nova Scotia stills load directly. The [Vancouver t
 * [Toronto traffic cameras](https://open.toronto.ca/dataset/a3309088-5fd4-4d34-8297-77c8301840ac/). Contains information licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-licence/). The viewer uses each camera’s current image URL, excluding directional comparison photos.
 * [Nova Scotia Public Works](https://novascotia.ca/tran/cameras/all.asp). Crown copyright © Government of Nova Scotia. This independent, unofficial, non-commercial viewer displays unmodified images with credit. The province has no affiliation with this viewer and does not endorse it. Review the [provincial terms](https://www.novascotia.ca/copyright) before reuse. Obtain permission or omit the Nova Scotia source before any commercial use.
 
+Nova Scotia sometimes lists a camera with an out-of-order placeholder. Highway Frame keeps its official page and labels the outage as of the last directory check. A later working listing restores the picture automatically.
+
 ## Expand or customize
 
 [web/config.json](web/config.json) holds the area labels, official source and feed URLs, minimum directory sizes, suggested searches, street style and initial card limit. Edit an area's presets and rebuild to change its shortcuts. For another provider, verify image terms, add an area entry and reader in `scripts/refresh.py`, allow only its approved addresses in `web/model.mjs`, add attribution and test an example. Supply coordinates only where supported by the source. No API keys are needed.
