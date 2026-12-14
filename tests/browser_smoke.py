@@ -67,7 +67,8 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                import os
+                browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 base = f"http://127.0.0.1:{server.server_port}"
                 page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
@@ -142,6 +143,9 @@ def main():
                 assert page.locator("#reload").is_visible()
                 page.get_by_role("button",name="Langley").click()
                 assert page.locator("#map").is_visible()
+                page.goto(base+'/highwayframe/#area=bc&q=5+Coquihalla+Summit')
+                page.wait_for_selector('.site a[href*="roadpulse/?view=history&road=5"]')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert not errors, errors
                 check_popup(browser, base, screenshots)
                 browser.close()

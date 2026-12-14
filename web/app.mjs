@@ -215,7 +215,17 @@ function drawFrames(groups, reload=false) {
       figure.append(caption);
       views.append(figure);
     }
-    card.append(heading, meta, views);
+    card.append(heading, meta);
+    const {area,highway,lat,lon}=group;
+    const corridor=highway==='5'&&lat>=49.35&&lat<=50.12&&lon>=-121.48&&lon<=-120.72
+      ? 'Coquihalla' : highway==='1'&&lat>=49.40&&lat<=50.24&&lon>=-121.60&&lon<=-121.27?'Fraser Canyon':'';
+    if(area==='bc'&&corridor){
+      const link=document.createElement('a');
+      link.href='https://coolcode.ca/roadpulse/?view=history&road='+highway;
+      link.textContent='Explore '+corridor+' incident dates in Road Pulse →';
+      card.append(link);
+    }
+    card.append(views);
     frames.append(card);
   }
   const left = groups.length - shown.length;

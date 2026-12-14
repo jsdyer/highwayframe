@@ -3,7 +3,7 @@
 [Open Highway Frame](https://coolcode.ca/highwayframe/) to browse road cameras across seven official directories.
 
 <!-- coolcode:guide -->
-Search Langley, Deerfoot Trail, the Gardiner Expressway or Seal Island. Try Wabush in Labrador, Cambie Street in Vancouver or 152 Street in Surrey to open pictures at the source. Use the checkbox to limit the map and list to pictures shown here. A shared search keeps that choice. Select a map dot or browse the list. Nova Scotia has a list without map pins. Check each picture’s timestamp.
+Search Langley, Deerfoot Trail, the Gardiner Expressway or Seal Island. Try Wabush in Labrador, Cambie Street in Vancouver or 152 Street in Surrey to open pictures at the source. Use the checkbox to limit the map and list to pictures shown here. A shared search keeps that choice. Select a map dot or browse the list. Nova Scotia has a list without map pins. Check each picture’s timestamp. For Coquihalla Summit or Boston Bar, open the camera card’s Road Pulse link for a calendar of past incident reports along the same corridor.
 <!-- /coolcode:guide -->
 
 ## Reading the list
